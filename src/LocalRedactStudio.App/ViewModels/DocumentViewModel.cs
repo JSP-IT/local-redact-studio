@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using LocalRedactStudio.App.Localisation;
 using LocalRedactStudio.Core.Files;
 
 namespace LocalRedactStudio.App.ViewModels;
@@ -20,8 +21,13 @@ public abstract partial class DocumentViewModel(SourceFile source) : ObservableO
 
     public abstract string SuggestedName { get; }
 
-    /// <summary>Writes the redacted copy and returns what to tell the user.</summary>
-    public abstract Task<string> ExportAsync(string targetPath);
+    protected static Texts Texts => Localiser.Current.Texts;
+
+    /// <summary>Writes the redacted copy and returns what to tell the user, in any language.</summary>
+    public abstract Task<Func<Texts, string>> ExportAsync(string targetPath);
+
+    /// <summary>Shows the texts that this object makes in the new language. Nothing else changes.</summary>
+    public virtual void OnLanguageChanged() => OnPropertyChanged(nameof(Details));
 
     public void Dispose()
     {

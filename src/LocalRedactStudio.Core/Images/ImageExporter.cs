@@ -35,7 +35,7 @@ public static class ImageExporter
     /// <summary>The redacted pixels, also used as the preview.</summary>
     public static SKBitmap Render(LoadedImage image, IReadOnlyList<PixelRect> coveredAreas, FillColour fill)
     {
-        var result = image.Pixels.Copy() ?? throw new RedactionException("There is not enough memory to redact the image.");
+        var result = image.Pixels.Copy() ?? throw new RedactionException(Messages.NoMemoryToRedact);
         foreach (var area in coveredAreas)
         {
             result.Erase(ToColour(fill), new SKRectI(area.X, area.Y, area.Right, area.Bottom));
@@ -64,7 +64,7 @@ public static class ImageExporter
                 Math.Clamp(options.JpegQuality, 1, 100), SKJpegEncoderDownsample.Downsample444, SKJpegEncoderAlphaOption.Ignore)),
             _ => throw new ArgumentOutOfRangeException(nameof(options)),
         };
-        return data?.ToArray() ?? throw new RedactionException("The image could not be encoded.");
+        return data?.ToArray() ?? throw new RedactionException(Messages.CannotEncode);
     }
 
     /// <summary>
@@ -107,5 +107,5 @@ public static class ImageExporter
     }
 
     private static RedactionException Failed() =>
-        new("The finished image did not pass the safety check, so it was not saved.");
+        new(Messages.FailedCheck);
 }

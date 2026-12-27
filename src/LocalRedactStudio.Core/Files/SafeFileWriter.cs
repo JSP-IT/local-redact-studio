@@ -11,17 +11,17 @@ public static class SafeFileWriter
         var target = Path.GetFullPath(targetPath);
         if (IsSameFile(target, sourcePath))
         {
-            throw new RedactionException("The original file is never overwritten. Choose another file name.");
+            throw new RedactionException(Messages.OriginalIsNeverOverwritten);
         }
 
         if (Directory.Exists(target))
         {
-            throw new RedactionException("That is a folder. Choose a file name.");
+            throw new RedactionException(Messages.TargetIsFolder);
         }
 
         if (!replaceExisting && File.Exists(target))
         {
-            throw new RedactionException("A file with that name already exists. Choose another file name.");
+            throw new RedactionException(Messages.TargetExists);
         }
 
         // The content goes to a new file which is then renamed. Writing over an existing file in place could
@@ -40,7 +40,7 @@ public static class SafeFileWriter
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             TryDelete(temporary);
-            throw new RedactionException("The file could not be saved. Check that the folder exists and is writable.", e);
+            throw new RedactionException(Messages.CannotSave, e);
         }
     }
 

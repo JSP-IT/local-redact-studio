@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using LocalRedactStudio.App.Localisation;
 using LocalRedactStudio.Core;
 using LocalRedactStudio.Core.Files;
 using LocalRedactStudio.Core.Images;
@@ -19,10 +20,32 @@ public sealed partial class MainWindowViewModel(IFileDialogs dialogs) : Observab
     private bool _isBusy;
 
     [ObservableProperty]
-    private string _statusText = "Open a PNG or JPEG image or a text file. You can also drop a file here.";
+    [NotifyPropertyChangedFor(nameof(StatusText))]
+    private Func<Texts, string> _status = texts => texts.StatusStart;
 
     [ObservableProperty]
     private bool _statusIsError;
+
+    /// <summary>In the order of <see cref="Language"/>, each in its own language.</summary>
+    public static IReadOnlyList<string> Languages { get; } = ["English", "Suomi"];
+
+    /// <summary>The language of the whole application. The open document stays as it is.</summary>
+    public int LanguageIndex
+    {
+        get => (int)Localiser.Current.Language;
+        set
+        {
+            if (value != LanguageIndex && value >= 0 && value < Languages.Count)
+            {
+                Localiser.Current.Language = (Language)value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(StatusText));
+                Document?.OnLanguageChanged();
+            }
+        }
+    }
+
+    public string StatusText => Status(Localiser.Current.Texts);
 
     public bool HasDocument => Document is not null;
 
@@ -61,7 +84,7 @@ public sealed partial class MainWindowViewModel(IFileDialogs dialogs) : Observab
         var previous = Document;
         Document = next;
         previous?.Dispose();
-        return "Opened. The original file is only read, never changed.";
+        return texts => texts.StatusOpened;
     });
 
     [RelayCommand(CanExecute = nameof(CanExport))]
@@ -73,22 +96,22 @@ public sealed partial class MainWindowViewModel(IFileDialogs dialogs) : Observab
         }
     }
 
-    private async Task RunAsync(Func<Task<string>> action)
+    private async Task RunAsync(Func<Task<Func<Texts, string>>> action)
     {
         IsBusy = true;
         try
         {
-            StatusText = await action();
+            Status = await action();
             StatusIsError = false;
         }
         catch (RedactionException e)
         {
-            StatusText = e.Message;
+            Status = texts => texts.Say(e.Text);
             StatusIsError = true;
         }
         catch (Exception e) when (e is OutOfMemoryException or InsufficientMemoryException)
         {
-            StatusText = "There is not enough memory for this file.";
+            Status = texts => texts.NotEnoughMemory;
             StatusIsError = true;
         }
         finally

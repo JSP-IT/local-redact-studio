@@ -13,7 +13,7 @@ public sealed record LoadedText(string Text, string EncodingName, string? Note)
         var (text, name, note) = Decode(bytes);
         if (text.Contains('\0', StringComparison.Ordinal))
         {
-            throw new RedactionException("This does not look like a text file: it contains binary data.");
+            throw new RedactionException(Messages.NotText);
         }
 
         return new LoadedText(text, name, note);
@@ -40,8 +40,7 @@ public sealed record LoadedText(string Text, string EncodingName, string? Note)
         {
             // Older Windows logs. Every byte maps to one character, so nothing is lost or hidden.
             var windows1252 = CodePagesEncodingProvider.Instance.GetEncoding(1252)!;
-            return (windows1252.GetString(body), "Windows-1252",
-                "The file is not valid UTF-8, so it was read as Windows-1252. Check that letters such as ä and é look right.");
+            return (windows1252.GetString(body), "Windows-1252", Messages.ReadAsWindows1252);
         }
     }
 
@@ -53,7 +52,7 @@ public sealed record LoadedText(string Text, string EncodingName, string? Note)
         }
         catch (DecoderFallbackException e)
         {
-            throw new RedactionException("The file is marked as UTF-16 but is damaged.", e);
+            throw new RedactionException(Messages.DamagedUtf16, e);
         }
     }
 }

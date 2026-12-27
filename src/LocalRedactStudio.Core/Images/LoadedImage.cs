@@ -45,7 +45,7 @@ public sealed class LoadedImage : IDisposable
         using var decoded = new SKBitmap();
         if (!decoded.TryAllocPixels(info))
         {
-            throw new RedactionException("There is not enough memory to open the image.");
+            throw new RedactionException(Messages.NoMemoryToOpen);
         }
 
         if (codec.GetPixels(info, decoded.GetPixels()) != SKCodecResult.Success)
@@ -74,7 +74,7 @@ public sealed class LoadedImage : IDisposable
         if (!upright.TryAllocPixels(new SKImageInfo(width, height, SKColorType.Rgba8888, SKAlphaType.Opaque, srgb)))
         {
             upright.Dispose();
-            throw new RedactionException("There is not enough memory to open the image.");
+            throw new RedactionException(Messages.NoMemoryToOpen);
         }
 
         using var canvas = new SKCanvas(upright);
@@ -135,9 +135,9 @@ public sealed class LoadedImage : IDisposable
         if (width > Limits.MaxImageSide || height > Limits.MaxImageSide || (long)width * height > Limits.MaxImagePixels)
         {
             throw new RedactionException(
-                $"The image is too large ({width} × {height} pixels). The limit is {Limits.MaxImagePixels / 1_000_000} megapixels and {Limits.MaxImageSide} pixels per side.");
+                new Message(Messages.TooManyPixels, width, height, Limits.MaxImagePixels / 1_000_000, Limits.MaxImageSide));
         }
     }
 
-    private static RedactionException Unreadable() => new("The image is damaged or incomplete, so it cannot be opened safely.");
+    private static RedactionException Unreadable() => new(Messages.DamagedImage);
 }
