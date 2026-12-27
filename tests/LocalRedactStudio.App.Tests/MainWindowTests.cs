@@ -9,6 +9,7 @@ using Avalonia.Media;
 using Avalonia.Platform;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using LocalRedactStudio.App.Localisation;
 using LocalRedactStudio.App.Tests;
 using LocalRedactStudio.App.ViewModels;
 using LocalRedactStudio.App.Views;
@@ -55,12 +56,14 @@ internal sealed class FakeDialogs : IFileDialogs
 }
 
 /// <summary>The real main window, driven with pointer and key input as a user would.</summary>
+[Collection("one window at a time")]
 public class MainWindowTests
 {
     private const string Log = "10:00 login ada@example.com from 192.0.2.17\n10:01 password=hunter22 accepted\n10:02 hunter22 seen, customer Ada Example\n";
 
     private static (MainWindow Window, MainWindowViewModel Vm, FakeDialogs Dialogs) Open()
     {
+        Localiser.Current.Language = Language.English; // not the language of the computer that runs the tests
         var dialogs = new FakeDialogs();
         var vm = new MainWindowViewModel(dialogs);
         var window = new MainWindow { DataContext = vm, Width = 1280, Height = 820 };

@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:LocalRedactStudio.App.ViewModels"
+             xmlns:l="using:LocalRedactStudio.App.Localisation"
              xmlns:v="using:LocalRedactStudio.App.Views"
              xmlns:t="using:LocalRedactStudio.Core.Text"
              x:Class="LocalRedactStudio.App.Views.TextView"
@@ -8,28 +9,28 @@
   <DockPanel>
     <Border DockPanel.Dock="Right" Width="400" BorderBrush="#D1D9E0" BorderThickness="1,0,0,0">
       <TabControl x:Name="Tabs" Padding="0">
-        <TabItem Header="Proposals">
+        <TabItem Header="{Binding Texts.Proposals, Source={x:Static l:Localiser.Current}}">
           <DockPanel Margin="14,8">
             <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,8">
               <TextBlock x:Name="Summary" Text="{Binding Summary}" FontWeight="SemiBold" />
               <StackPanel Orientation="Horizontal" Spacing="6">
-                <Button Content="Accept all" Command="{Binding AcceptAllCommand}" />
-                <Button Content="Reject all" Command="{Binding RejectAllCommand}" />
+                <Button Content="{Binding Texts.AcceptAll, Source={x:Static l:Localiser.Current}}" Command="{Binding AcceptAllCommand}" />
+                <Button Content="{Binding Texts.RejectAll, Source={x:Static l:Localiser.Current}}" Command="{Binding RejectAllCommand}" />
               </StackPanel>
-              <Button x:Name="RedactSelectionButton" Content="Redact the selected text" Command="{Binding RedactSelectionCommand}"
-                      ToolTip.Tip="Select text on the left first." />
-              <CheckBox x:Name="NumberBox" Content="Number equal values" IsChecked="{Binding NumberValues}"
-                        ToolTip.Tip="Writes [REDACTED:IP-2] so that a log can still be followed. This shows which redacted values are equal." />
+              <Button x:Name="RedactSelectionButton" Content="{Binding Texts.RedactSelection, Source={x:Static l:Localiser.Current}}" Command="{Binding RedactSelectionCommand}"
+                      ToolTip.Tip="{Binding Texts.RedactSelectionTip, Source={x:Static l:Localiser.Current}}" />
+              <CheckBox x:Name="NumberBox" Content="{Binding Texts.NumberValues, Source={x:Static l:Localiser.Current}}" IsChecked="{Binding NumberValues}"
+                        ToolTip.Tip="{Binding Texts.NumberValuesTip, Source={x:Static l:Localiser.Current}}" />
             </StackPanel>
             <ListBox x:Name="FindingList" Classes="compact" ItemsSource="{Binding Findings}" SelectedItem="{Binding SelectedFinding}"
-                     AutomationProperties.Name="Proposed redactions">
+                     AutomationProperties.Name="{Binding Texts.ProposedRedactions, Source={x:Static l:Localiser.Current}}">
               <ListBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:FindingViewModel">
                   <DockPanel>
                     <CheckBox DockPanel.Dock="Left" IsChecked="{Binding IsAccepted}" MinWidth="0" Margin="0,0,6,0" AutomationProperties.Name="{Binding Description}" />
                     <StackPanel VerticalAlignment="Center">
                       <TextBlock Text="{Binding Value}" TextTrimming="CharacterEllipsis" />
-                      <TextBlock Classes="muted" FontSize="11"><Run Text="Line " /><Run Text="{Binding Line, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Source, Mode=OneWay}" /></TextBlock>
+                      <TextBlock Classes="muted" FontSize="11"><Run Text="{Binding Texts.Line, Source={x:Static l:Localiser.Current}}" /><Run Text="{Binding Line, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Source, Mode=OneWay}" /></TextBlock>
                     </StackPanel>
                   </DockPanel>
                 </DataTemplate>
@@ -38,7 +39,7 @@
           </DockPanel>
         </TabItem>
 
-        <TabItem Header="What to look for">
+        <TabItem Header="{Binding Texts.WhatToLookFor, Source={x:Static l:Localiser.Current}}">
           <ScrollViewer>
             <StackPanel Margin="14,8" Spacing="6">
               <ItemsControl x:Name="RuleList" ItemsSource="{Binding Rules}">
@@ -48,25 +49,25 @@
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
-              <CheckBox Content="Other places where a found secret appears" IsChecked="{Binding FindRepeats}" />
+              <CheckBox Content="{Binding Texts.FindRepeats, Source={x:Static l:Localiser.Current}}" IsChecked="{Binding FindRepeats}" />
 
-              <TextBlock Classes="h2" Text="Your own patterns" />
-              <TextBlock Classes="muted" TextWrapping="Wrap" Text="For example names, customer numbers and internal host names. Every occurrence is proposed." />
-              <TextBox x:Name="PatternBox" Text="{Binding NewPattern}" PlaceholderText="Text to redact everywhere" AutomationProperties.Name="Your own pattern">
+              <TextBlock Classes="h2" Text="{Binding Texts.YourPatterns, Source={x:Static l:Localiser.Current}}" />
+              <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding Texts.PatternsHelp, Source={x:Static l:Localiser.Current}}" />
+              <TextBox x:Name="PatternBox" Text="{Binding NewPattern}" PlaceholderText="{Binding Texts.PatternPlaceholder, Source={x:Static l:Localiser.Current}}" AutomationProperties.Name="{Binding Texts.YourPattern, Source={x:Static l:Localiser.Current}}">
                 <TextBox.KeyBindings>
                   <KeyBinding Gesture="Enter" Command="{Binding AddPatternCommand}" />
                 </TextBox.KeyBindings>
               </TextBox>
               <DockPanel>
-                <Button x:Name="AddPatternButton" DockPanel.Dock="Right" Content="Add" Command="{Binding AddPatternCommand}" />
-                <CheckBox Content="Regular expression" IsChecked="{Binding NewPatternIsRegex}" />
+                <Button x:Name="AddPatternButton" DockPanel.Dock="Right" Content="{Binding Texts.Add, Source={x:Static l:Localiser.Current}}" Command="{Binding AddPatternCommand}" />
+                <CheckBox Content="{Binding Texts.RegularExpression, Source={x:Static l:Localiser.Current}}" IsChecked="{Binding NewPatternIsRegex}" />
               </DockPanel>
               <TextBlock Classes="error" Text="{Binding PatternError}" TextWrapping="Wrap" IsVisible="{Binding HasPatternError}" />
               <ItemsControl ItemsSource="{Binding CustomPatterns}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="t:CustomPattern">
                     <DockPanel Margin="0,2">
-                      <Button DockPanel.Dock="Right" Content="Remove" Padding="8,2" CommandParameter="{Binding}"
+                      <Button DockPanel.Dock="Right" Content="{Binding Texts.Remove, Source={x:Static l:Localiser.Current}}" Padding="8,2" CommandParameter="{Binding}"
                               Command="{Binding $parent[UserControl].((vm:TextDocumentViewModel)DataContext).RemovePatternCommand}" />
                       <TextBlock Text="{Binding Pattern}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                     </DockPanel>
@@ -74,11 +75,11 @@
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
 
-              <TextBlock Classes="h2" Text="Settings file" />
-              <TextBlock Classes="muted" TextWrapping="Wrap" Text="Nothing is remembered between sessions. A saved file contains your patterns, so keep it private." />
+              <TextBlock Classes="h2" Text="{Binding Texts.SettingsFile, Source={x:Static l:Localiser.Current}}" />
+              <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding Texts.SettingsHelp, Source={x:Static l:Localiser.Current}}" />
               <StackPanel Orientation="Horizontal" Spacing="6">
-                <Button Content="Load…" Command="{Binding LoadSettingsCommand}" />
-                <Button Content="Save…" Command="{Binding SaveSettingsCommand}" />
+                <Button Content="{Binding Texts.LoadSettings, Source={x:Static l:Localiser.Current}}" Command="{Binding LoadSettingsCommand}" />
+                <Button Content="{Binding Texts.SaveSettings, Source={x:Static l:Localiser.Current}}" Command="{Binding SaveSettingsCommand}" />
               </StackPanel>
             </StackPanel>
           </ScrollViewer>
@@ -88,7 +89,7 @@
 
     <StackPanel DockPanel.Dock="Top" Margin="12,8" Spacing="6">
       <Border Classes="notice">
-        <TextBlock TextWrapping="Wrap" Text="The search does not find every secret. Read the result yourself before you share it." />
+        <TextBlock TextWrapping="Wrap" Text="{Binding Texts.SearchNotice, Source={x:Static l:Localiser.Current}}" />
       </Border>
       <TextBlock x:Name="NoteLine" Text="{Binding Note}" TextWrapping="Wrap" IsVisible="{Binding HasNote}" />
       <TextBlock x:Name="RemainingLine" Text="{Binding Remaining}" TextWrapping="Wrap" IsVisible="{Binding HasRemaining}" />
@@ -97,8 +98,8 @@
 
     <Panel Margin="12,0,0,8">
       <v:TextPreview x:Name="Original" Text="{Binding Text}" Marks="{Binding Marks}" Selection="{Binding Selection}"
-                     IsVisible="{Binding !ShowResult}" AutomationProperties.Name="Original text" />
-      <v:TextPreview x:Name="Redacted" IsVisible="{Binding ShowResult}" AutomationProperties.Name="Redacted text" />
+                     IsVisible="{Binding !ShowResult}" AutomationProperties.Name="{Binding Texts.OriginalText, Source={x:Static l:Localiser.Current}}" />
+      <v:TextPreview x:Name="Redacted" IsVisible="{Binding ShowResult}" AutomationProperties.Name="{Binding Texts.RedactedText, Source={x:Static l:Localiser.Current}}" />
     </Panel>
   </DockPanel>
 </UserControl>
