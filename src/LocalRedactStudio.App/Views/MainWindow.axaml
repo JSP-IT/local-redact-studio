@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:LocalRedactStudio.App.ViewModels"
+        xmlns:l="using:LocalRedactStudio.App.Localisation"
         xmlns:v="using:LocalRedactStudio.App.Views"
         x:Class="LocalRedactStudio.App.Views.MainWindow"
         x:DataType="vm:MainWindowViewModel"
@@ -16,14 +17,16 @@
   <DockPanel>
     <Border DockPanel.Dock="Top" Classes="bar" BorderThickness="0,0,0,1">
       <DockPanel>
+        <ComboBox x:Name="LanguageBox" DockPanel.Dock="Right" ItemsSource="{x:Static vm:MainWindowViewModel.Languages}" SelectedIndex="{Binding LanguageIndex}"
+                  VerticalAlignment="Center" Margin="16,0,0,0" AutomationProperties.Name="{Binding Texts.LanguageLabel, Source={x:Static l:Localiser.Current}}" ToolTip.Tip="{Binding Texts.LanguageLabel, Source={x:Static l:Localiser.Current}}" />
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="16" IsVisible="{Binding HasDocument}">
           <ToggleSwitch x:Name="ResultSwitch" IsChecked="{Binding Document.ShowResult, FallbackValue=False}"
-                        OffContent="Preview result" OnContent="Preview result"
-                        ToolTip.Tip="Shows what the redacted copy will contain." />
-          <Button x:Name="ExportButton" Content="Save redacted copy…" Command="{Binding ExportCommand}" Classes="accent" />
+                        OffContent="{Binding Texts.PreviewResult, Source={x:Static l:Localiser.Current}}" OnContent="{Binding Texts.PreviewResult, Source={x:Static l:Localiser.Current}}"
+                        ToolTip.Tip="{Binding Texts.PreviewResultTip, Source={x:Static l:Localiser.Current}}" />
+          <Button x:Name="ExportButton" Content="{Binding Texts.SaveCopy, Source={x:Static l:Localiser.Current}}" Command="{Binding ExportCommand}" Classes="accent" />
         </StackPanel>
-        <Button x:Name="OpenButton" DockPanel.Dock="Left" Content="Open…" Command="{Binding OpenCommand}" Margin="0,0,16,0" />
-        <StackPanel IsVisible="{Binding HasDocument}" VerticalAlignment="Center">
+        <Button x:Name="OpenButton" DockPanel.Dock="Left" Content="{Binding Texts.Open, Source={x:Static l:Localiser.Current}}" Command="{Binding OpenCommand}" Margin="0,0,16,0" />
+        <StackPanel IsVisible="{Binding HasDocument}" VerticalAlignment="Center" Margin="0,0,16,0">
           <TextBlock x:Name="FileTitle" Text="{Binding Document.FileName, FallbackValue=''}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
           <TextBlock Classes="muted" FontSize="12" Text="{Binding Document.Details, FallbackValue=''}" />
         </StackPanel>
@@ -43,19 +46,19 @@
         <StackPanel MaxWidth="720" Margin="32,40" Spacing="12">
           <TextBlock Text="Local Redact Studio" FontSize="28" FontWeight="SemiBold" />
           <TextBlock TextWrapping="Wrap" FontSize="15"
-                     Text="Prepares screenshots and logs for sharing. Everything happens on this computer: the application has no network code." />
+                     Text="{Binding Texts.WelcomeIntroduction, Source={x:Static l:Localiser.Current}}" />
           <Border Classes="card">
             <StackPanel Spacing="6">
-              <TextBlock TextWrapping="Wrap" Text="• Images: draw rectangles over what must not be seen. The pixels are replaced with a solid colour and metadata is removed." />
-              <TextBlock TextWrapping="Wrap" Text="• Logs: email addresses, IP addresses and common credentials are proposed for redaction. You decide what is applied and can mark more yourself." />
-              <TextBlock TextWrapping="Wrap" Text="• The result is always a new file. The original is never changed." />
+              <TextBlock TextWrapping="Wrap" Text="{Binding Texts.WelcomeImages, Source={x:Static l:Localiser.Current}}" />
+              <TextBlock TextWrapping="Wrap" Text="{Binding Texts.WelcomeLogs, Source={x:Static l:Localiser.Current}}" />
+              <TextBlock TextWrapping="Wrap" Text="{Binding Texts.WelcomeResult, Source={x:Static l:Localiser.Current}}" />
             </StackPanel>
           </Border>
           <Border Classes="notice">
             <TextBlock TextWrapping="Wrap"
-                       Text="Automatic search does not find every secret, and it does not look inside images. Always check the result yourself before you share it." />
+                       Text="{Binding Texts.WelcomeNotice, Source={x:Static l:Localiser.Current}}" />
           </Border>
-          <Button Content="Open…" Command="{Binding OpenCommand}" Classes="accent" Padding="16,8" />
+          <Button Content="{Binding Texts.Open, Source={x:Static l:Localiser.Current}}" Command="{Binding OpenCommand}" Classes="accent" Padding="16,8" />
         </StackPanel>
       </ScrollViewer>
       <v:ImageView DataContext="{Binding Image}" IsVisible="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).Image, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}" />

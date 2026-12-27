@@ -5,7 +5,7 @@ namespace LocalRedactStudio.Core.Text;
 
 /// <param name="Findings">Sorted by position, one per place; overlapping findings of several rules are joined.</param>
 /// <param name="Warnings">Searches that did not finish. Their results are missing.</param>
-public sealed record DetectionResult(IReadOnlyList<TextFinding> Findings, IReadOnlyList<string> Warnings);
+public sealed record DetectionResult(IReadOnlyList<TextFinding> Findings, IReadOnlyList<Message> Warnings);
 
 /// <summary>Proposes redactions. It cannot find everything, and the user decides what is applied.</summary>
 public static class TextDetector
@@ -16,19 +16,19 @@ public static class TextDetector
     public static DetectionResult Detect(string text, DetectionSettings settings, CancellationToken cancellation = default)
     {
         var findings = new List<TextFinding>();
-        var warnings = new List<string>();
+        var warnings = new List<Message>();
         var custom = settings.CustomPatterns.Select(p => p.Compile()).ToList();
         foreach (var view in ScanView.Create(text))
         {
             foreach (var rule in DetectionRules.All.Where(r => !settings.DisabledRules.Contains(r.Id)))
             {
-                Run(rule.Name, rule.Id, rule.Label, view, rule.Find);
+                Run(new Message(Messages.RuleTimedOut, new Message(rule.Name)), rule.Id, rule.Label, view, rule.Find);
             }
 
             for (var i = 0; i < custom.Count; i++)
             {
                 var regex = custom[i];
-                Run($"Custom pattern {i + 1}", "custom", "CUSTOM", view, t => DetectionRules.Matches(regex, t));
+                Run(new Message(Messages.PatternTimedOut, i + 1), "custom", "CUSTOM", view, t => DetectionRules.Matches(regex, t));
             }
         }
 
@@ -41,9 +41,9 @@ public static class TextDetector
             findings.AddRange(FindRepeats(text, findings, cancellation));
         }
 
-        return new DetectionResult(Join(findings), [.. warnings.Distinct()]);
+        return new DetectionResult(Join(findings), [.. warnings.DistinctBy(w => w.ToString())]);
 
-        void Run(string name, string id, string label, ScanView view, Func<string, IEnumerable<TextRange>> find)
+        void Run(Message timedOut, string id, string label, ScanView view, Func<string, IEnumerable<TextRange>> find)
         {
             try
             {
@@ -52,7 +52,7 @@ public static class TextDetector
                     cancellation.ThrowIfCancellationRequested();
                     if (findings.Count >= Limits.MaxFindings)
                     {
-                        warnings.Add($"The search stopped after {Limits.MaxFindings:N0} findings. The rest of the text was not checked.");
+                        warnings.Add(new Message(Messages.SearchStopped, Limits.MaxFindings));
                         return;
                     }
 
@@ -61,7 +61,7 @@ public static class TextDetector
             }
             catch (RegexMatchTimeoutException)
             {
-                warnings.Add($"“{name}” took too long and did not finish. Its results are missing.");
+                warnings.Add(timedOut);
             }
         }
     }

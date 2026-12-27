@@ -12,15 +12,17 @@ public sealed record SourceFile(string FullPath, FileKind Kind, byte[] Bytes)
 {
     private static readonly byte[] PngSignature = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
 
-    private static readonly (string Name, byte[] Signature)[] Unsupported =
+    private static readonly Message Bitmap = new(Messages.UnsupportedImage, "BMP");
+
+    private static readonly (Message Problem, byte[] Signature)[] Unsupported =
     [
-        ("GIF image", "GIF8"u8.ToArray()),
-        ("BMP image", [0x42, 0x4D, .. "\0"u8]),
-        ("TIFF image", [0x49, 0x49, 0x2A, 0x00]),
-        ("TIFF image", [0x4D, 0x4D, 0x00, 0x2A]),
-        ("PDF document", "%PDF-"u8.ToArray()),
-        ("ZIP archive or Office document", [0x50, 0x4B, 0x03, 0x04]),
-        ("gzip archive", [0x1F, 0x8B]),
+        (new Message(Messages.UnsupportedImage, "GIF"), "GIF8"u8.ToArray()),
+        (Bitmap, [0x42, 0x4D, .. "\0"u8]),
+        (new Message(Messages.UnsupportedImage, "TIFF"), [0x49, 0x49, 0x2A, 0x00]),
+        (new Message(Messages.UnsupportedImage, "TIFF"), [0x4D, 0x4D, 0x00, 0x2A]),
+        (Messages.UnsupportedPdf, "%PDF-"u8.ToArray()),
+        (Messages.UnsupportedZip, [0x50, 0x4B, 0x03, 0x04]),
+        (Messages.UnsupportedGzip, [0x1F, 0x8B]),
     ];
 
     public string Name => Path.GetFileName(FullPath);
@@ -32,7 +34,7 @@ public sealed record SourceFile(string FullPath, FileKind Kind, byte[] Bytes)
         {
             if (Directory.Exists(fullPath))
             {
-                throw new RedactionException("That is a folder. Choose a PNG, JPEG or text file.");
+                throw new RedactionException(Messages.SourceIsFolder);
             }
 
             using var stream = new FileStream(fullPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
@@ -40,7 +42,7 @@ public sealed record SourceFile(string FullPath, FileKind Kind, byte[] Bytes)
             var kind = Identify(bytes);
             if (kind == FileKind.Text && bytes.Length > Limits.MaxTextBytes)
             {
-                throw TooLarge(Limits.MaxTextBytes, "text files");
+                throw TooLarge(Messages.TextFileTooLarge, Limits.MaxTextBytes);
             }
 
             return new SourceFile(fullPath, kind, bytes);
@@ -49,9 +51,9 @@ public sealed record SourceFile(string FullPath, FileKind Kind, byte[] Bytes)
         {
             var reason = e switch
             {
-                FileNotFoundException or DirectoryNotFoundException => "The file does not exist.",
-                UnauthorizedAccessException => "You do not have permission to read the file.",
-                _ => "The file could not be read.",
+                FileNotFoundException or DirectoryNotFoundException => Messages.SourceIsMissing,
+                UnauthorizedAccessException => Messages.NoPermission,
+                _ => Messages.CannotRead,
             };
             throw new RedactionException(reason, e);
         }
@@ -62,7 +64,7 @@ public sealed record SourceFile(string FullPath, FileKind Kind, byte[] Bytes)
     {
         if (bytes.IsEmpty)
         {
-            throw new RedactionException("The file is empty.");
+            throw new RedactionException(Messages.EmptyFile);
         }
 
         if (bytes.StartsWith(PngSignature))
@@ -77,18 +79,18 @@ public sealed record SourceFile(string FullPath, FileKind Kind, byte[] Bytes)
 
         if (bytes.Length > 12 && bytes.StartsWith("RIFF"u8) && bytes[8..].StartsWith("WEBP"u8))
         {
-            throw NotSupported("WebP image");
+            throw new RedactionException(new Message(Messages.UnsupportedImage, "WebP"));
         }
 
-        foreach (var (name, signature) in Unsupported)
+        foreach (var (problem, signature) in Unsupported)
         {
             // "BM" alone also starts ordinary text, so a bitmap additionally needs a NUL among its size bytes.
-            var matches = name.StartsWith("BMP", StringComparison.Ordinal)
+            var matches = problem == Bitmap
                 ? bytes.StartsWith("BM"u8) && bytes[..Math.Min(bytes.Length, 10)].Contains((byte)0)
                 : bytes.StartsWith(signature);
             if (matches)
             {
-                throw NotSupported(name);
+                throw new RedactionException(problem);
             }
         }
 
@@ -104,7 +106,7 @@ public sealed record SourceFile(string FullPath, FileKind Kind, byte[] Bytes)
         {
             if (buffer.Length + read > limit)
             {
-                throw TooLarge(limit, "images");
+                throw TooLarge(Messages.ImageFileTooLarge, limit);
             }
 
             buffer.Write(chunk, 0, read);
@@ -113,9 +115,6 @@ public sealed record SourceFile(string FullPath, FileKind Kind, byte[] Bytes)
         return buffer.ToArray();
     }
 
-    private static RedactionException TooLarge(int limit, string what) =>
-        new($"The file is too large. The limit for {what} is {limit / (1024 * 1024)} MB.");
-
-    private static RedactionException NotSupported(string name) =>
-        new($"This looks like a {name}. Only PNG, JPEG and plain text files are supported.");
+    private static RedactionException TooLarge(string format, int limit) =>
+        new(new Message(format, limit / (1024 * 1024)));
 }

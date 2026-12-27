@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
+using LocalRedactStudio.App.Localisation;
 using LocalRedactStudio.App.ViewModels;
 
 namespace LocalRedactStudio.App.Views;
@@ -7,17 +8,21 @@ namespace LocalRedactStudio.App.Views;
 /// <summary>The system's open and save dialogs.</summary>
 internal sealed class FileDialogs(TopLevel owner) : IFileDialogs
 {
-    private static readonly FilePickerFileType Png = new("PNG image") { Patterns = ["*.png"] };
-    private static readonly FilePickerFileType Jpeg = new("JPEG image") { Patterns = ["*.jpg", "*.jpeg"] };
-    private static readonly FilePickerFileType Text = new("Text file") { Patterns = ["*.log", "*.txt", "*.json", "*.xml", "*.yaml", "*.yml", "*.csv", "*.ini", "*.conf", "*.env"] };
-    private static readonly FilePickerFileType Settings = new("Detection settings") { Patterns = ["*.json"] };
+    private static FilePickerFileType Png => new(Texts.PngImage) { Patterns = ["*.png"] };
+    private static FilePickerFileType Jpeg => new(Texts.JpegImage) { Patterns = ["*.jpg", "*.jpeg"] };
+    private static FilePickerFileType Text => new(Texts.TextFile) { Patterns = ["*.log", "*.txt", "*.json", "*.xml", "*.yaml", "*.yml", "*.csv", "*.ini", "*.conf", "*.env"] };
+    private static FilePickerFileType Settings => new(Texts.DetectionSettings) { Patterns = ["*.json"] };
+
+    private static FilePickerFileType AllFiles => new(Texts.AllFiles) { Patterns = FilePickerFileTypes.All.Patterns, MimeTypes = FilePickerFileTypes.All.MimeTypes };
+
+    private static Texts Texts => Localiser.Current.Texts;
 
     public Task<string?> PickSourceAsync() => OpenAsync(
-        "Open an image or a text file",
-        new FilePickerFileType("Images and text files") { Patterns = [.. Png.Patterns!, .. Jpeg.Patterns!, .. Text.Patterns!] },
-        FilePickerFileTypes.All);
+        Texts.OpenTitle,
+        new FilePickerFileType(Texts.ImagesAndTextFiles) { Patterns = [.. Png.Patterns!, .. Jpeg.Patterns!, .. Text.Patterns!] },
+        AllFiles);
 
-    public Task<string?> PickSettingsAsync() => OpenAsync("Load detection settings", Settings);
+    public Task<string?> PickSettingsAsync() => OpenAsync(Texts.LoadSettingsTitle, Settings);
 
     public async Task<string?> PickTargetAsync(string suggestedName, SaveKind kind)
     {
@@ -30,11 +35,11 @@ internal sealed class FileDialogs(TopLevel owner) : IFileDialogs
         };
         var file = await owner.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = kind == SaveKind.Settings ? "Save detection settings" : "Save a redacted copy",
+            Title = kind == SaveKind.Settings ? Texts.SaveSettingsTitle : Texts.SaveCopyTitle,
             SuggestedFileName = suggestedName,
             DefaultExtension = Path.GetExtension(suggestedName).TrimStart('.'),
             ShowOverwritePrompt = true,
-            FileTypeChoices = [type, FilePickerFileTypes.All],
+            FileTypeChoices = [type, AllFiles],
         });
         return file?.TryGetLocalPath();
     }
