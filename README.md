@@ -20,6 +20,7 @@ Everything happens on your computer.
 - **The original is only read.** An export is always another file; choosing the original as the target is
   refused, also through a link.
 - **No network access and no telemetry.** Nothing is remembered between sessions either.
+- **In English and Finnish.** It starts in the language of your system.
 
 > [!IMPORTANT]
 > The automatic search does not find every secret, and it does not look inside images. Read or look
@@ -69,6 +70,13 @@ The binaries are not signed, so Windows SmartScreen may warn about them.
 Everything also works from the keyboard: `Ctrl+O` opens, `Ctrl+S` saves, `Ctrl+Z` and `Ctrl+Y` undo and redo
 image areas, the arrow keys move the selected area and `Shift` with the arrow keys resizes it. The exact position
 can be typed in. In a text, a pattern replaces selecting with the mouse.
+
+### Language
+
+The application is in English and in Finnish ([screenshots](docs/screenshots/fi)). It starts in the language of your system, or
+in English if that is another language. You can change the language at the top right at any time: the open file and your work
+stay as they are. The choice lasts until you close the application, because nothing is remembered. The placeholders in a
+redacted text, such as `[REDACTED:EMAIL]`, are the same in both languages.
 
 ## Limits
 

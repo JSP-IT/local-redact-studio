@@ -15,6 +15,9 @@ Issues and pull requests are welcome. Never attach real logs, screenshots or cre
 - **Made-up test data.** Use `example.com`, 192.0.2.0/24 and 2001:db8::/32. Put token-like values together at run time, so
   that secret scanners stay quiet.
 
+- **Every text in English and Finnish.** The texts of the application are in `Localisation/`, and those of the core library in
+  `Messages.cs`, with the Finnish ones in `CoreTexts.cs`. The compiler or a test finds a missing one.
+
 ## Development
 
 Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download).

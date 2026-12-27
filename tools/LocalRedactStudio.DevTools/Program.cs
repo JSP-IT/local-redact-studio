@@ -5,6 +5,7 @@ using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using LocalRedactStudio.App.Localisation;
 using LocalRedactStudio.App.ViewModels;
 using LocalRedactStudio.App.Views;
 using LocalRedactStudio.Core.Files;
@@ -13,7 +14,7 @@ using LocalRedactStudio.Core.Text;
 
 namespace LocalRedactStudio.DevTools;
 
-/// <summary>Usage: DevTools examples DIR | screenshots EXAMPLES_DIR OUT_DIR.</summary>
+/// <summary>Usage: DevTools examples DIR | screenshots EXAMPLES_DIR OUT_DIR. The Finnish screenshots go to OUT_DIR/fi.</summary>
 internal static class Program
 {
     public static int Main(string[] args)
@@ -30,8 +31,13 @@ internal static class Program
                 WriteExamples(directory);
                 return 0;
             case ["screenshots", var examples, var output]:
-                Directory.CreateDirectory(output);
-                Wait(TakeScreenshots(examples, output));
+                foreach (var (language, folder) in ((Language, string)[])[(Language.English, output), (Language.Finnish, Path.Combine(output, "fi"))])
+                {
+                    Localiser.Current.Language = language;
+                    Directory.CreateDirectory(folder);
+                    Wait(TakeScreenshots(examples, folder));
+                }
+
                 return 0;
             default:
                 Console.Error.WriteLine("usage: examples DIR | screenshots EXAMPLES_DIR OUT_DIR");
