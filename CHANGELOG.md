@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+
+- The project moved to [JSP-IT](https://github.com/JSP-IT/local-redact-studio), and the copyright holder is JSP-IT Solutions. The
+  licence is still MIT, and the old addresses lead to the new ones.
+
 ## [0.1.0] - 2026-12-25
 
 First version.
