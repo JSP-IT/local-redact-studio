@@ -23,6 +23,6 @@
 ## Reporting a vulnerability
 
 Please report security issues privately through
-[GitHub Security Advisories](https://github.com/jahau/local-redact-studio/security/advisories/new) and not in a public issue.
+[GitHub Security Advisories](https://github.com/JSP-IT/local-redact-studio/security/advisories/new) and not in a public issue.
 Do not attach real secrets; a made-up example is enough. A way to recover redacted content from an export is always a
 security issue.

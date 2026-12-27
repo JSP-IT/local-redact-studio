@@ -1,7 +1,7 @@
 # Local Redact Studio
 
-[![CI](https://github.com/jahau/local-redact-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/jahau/local-redact-studio/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/jahau/local-redact-studio)](https://github.com/jahau/local-redact-studio/releases)
+[![CI](https://github.com/JSP-IT/local-redact-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/JSP-IT/local-redact-studio/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/JSP-IT/local-redact-studio)](https://github.com/JSP-IT/local-redact-studio/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A desktop application for Windows and Linux that prepares screenshots and logs for sharing. You cover
@@ -51,7 +51,7 @@ INFO  auth  login ok user=[REDACTED:EMAIL-3] ip=[REDACTED:IP-1]
 
 ## Install
 
-Download the archive for your system from the [releases page](https://github.com/jahau/local-redact-studio/releases): the
+Download the archive for your system from the [releases page](https://github.com/JSP-IT/local-redact-studio/releases): the
 `.zip` for Windows x64 or the `.tar.gz` for Linux x64 (glibc, X11 or XWayland). They need no .NET installation. Compare
 the file with `SHA256SUMS`, unpack it, keep the files together and start `LocalRedactStudio`.
 

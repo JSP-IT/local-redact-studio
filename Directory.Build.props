@@ -13,9 +13,9 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <IsPackable>false</IsPackable>
-    <Authors>local-redact-studio contributors</Authors>
-    <Copyright>Copyright (c) local-redact-studio contributors</Copyright>
-    <RepositoryUrl>https://github.com/jahau/local-redact-studio</RepositoryUrl>
+    <Authors>JSP-IT Solutions</Authors>
+    <Copyright>Copyright (c) 2026 JSP-IT Solutions</Copyright>
+    <RepositoryUrl>https://github.com/JSP-IT/local-redact-studio</RepositoryUrl>
   </PropertyGroup>
   <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
     <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
