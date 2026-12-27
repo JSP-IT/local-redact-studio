@@ -9,6 +9,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 - Finnish user interface. The application starts in the language of the system, and the language can be changed at the top
   right without closing the open file. The choice is not stored.
+- Guide "Clean material before sharing" in English and Finnish: when to use this application and when Document Privacy Studio,
+  in which order, and what neither of them does.
 
 ### Changed
 
