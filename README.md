@@ -91,6 +91,14 @@ redacted text, such as `[REDACTED:EMAIL]`, are the same in both languages.
 
 What each text rule finds and misses is listed in [detection rules](docs/detection-rules.md).
 
+## Office documents
+
+Local Redact Studio does not open office documents. For them there is a separate application,
+[Document Privacy Studio](https://github.com/JSP-IT/document-privacy-studio): it lists authors, comments, tracked changes and
+other hidden data, and changes nothing. Redact pictures before you put them in a document, and inspect the document after that.
+The guide [Clean material before sharing](docs/safe-sharing.md) ([suomeksi](docs/fi/safe-sharing.md)) has the whole order and
+tells what neither application does.
+
 ## Build
 
 Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download).
