@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using LocalRedactStudio.App.Localisation;
 using LocalRedactStudio.Core;
 using LocalRedactStudio.Core.Files;
 using LocalRedactStudio.Core.Text;
@@ -15,15 +16,21 @@ public sealed partial class RuleViewModel(DetectionRule rule, Action changed) : 
 
     public string Id => rule.Id;
 
-    public string Name => rule.Name;
+    public string Name => Localiser.Current.Texts.Say(rule.Name);
 
-    public string Description => rule.Description;
+    public string Description => Localiser.Current.Texts.Say(rule.Description);
+
+    public void OnLanguageChanged()
+    {
+        OnPropertyChanged(nameof(Name));
+        OnPropertyChanged(nameof(Description));
+    }
 
     partial void OnIsEnabledChanged(bool value) => changed();
 }
 
 /// <summary>A proposed redaction. It is applied only while <see cref="IsAccepted"/> is on.</summary>
-public sealed partial class FindingViewModel(TextFinding finding, int line, string value, string source, bool isAccepted, Action<FindingViewModel> changed)
+public sealed partial class FindingViewModel(TextFinding finding, int line, string value, bool isAccepted, Action<FindingViewModel> changed)
     : ObservableObject
 {
     [ObservableProperty]
@@ -35,9 +42,28 @@ public sealed partial class FindingViewModel(TextFinding finding, int line, stri
 
     public string Value => value;
 
-    public string Source => source;
+    public string Source
+    {
+        get
+        {
+            var texts = Localiser.Current.Texts;
+            return finding.RuleId switch
+            {
+                TextFinding.ManualRule => texts.MarkedByYou,
+                TextFinding.RepeatRule => texts.RepeatedValue,
+                "custom" => texts.CustomPattern,
+                var id => texts.Say(DetectionRules.All.First(r => r.Id == id).Name),
+            };
+        }
+    }
 
-    public string Description => $"Line {line}, {source}: {value}";
+    public string Description => $"{Localiser.Current.Texts.Line}{line}, {Source}: {value}";
+
+    public void OnLanguageChanged()
+    {
+        OnPropertyChanged(nameof(Source));
+        OnPropertyChanged(nameof(Description));
+    }
 
     partial void OnIsAcceptedChanged(bool value) => changed(this);
 }
@@ -68,8 +94,8 @@ public sealed partial class TextDocumentViewModel : DocumentViewModel
     private RedactedText _result = new("", [], 0);
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasWarnings))]
-    private string _warnings = "";
+    [NotifyPropertyChangedFor(nameof(Warnings), nameof(HasWarnings))]
+    private IReadOnlyList<Message> _searchWarnings = [];
 
     [ObservableProperty]
     private bool _findRepeats = true;
@@ -89,8 +115,8 @@ public sealed partial class TextDocumentViewModel : DocumentViewModel
     private bool _newPatternIsRegex;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasPatternError))]
-    private string _patternError = "";
+    [NotifyPropertyChangedFor(nameof(PatternError), nameof(HasPatternError))]
+    private Message? _patternProblem;
 
     public TextDocumentViewModel(SourceFile source, LoadedText loaded, IFileDialogs dialogs)
         : base(source)
@@ -105,17 +131,21 @@ public sealed partial class TextDocumentViewModel : DocumentViewModel
 
     public string Text => _loaded.Text;
 
-    public string? Note => _loaded.Note;
+    public string? Note => _loaded.Note is { } note ? Texts.Say(note) : null;
 
-    public bool HasNote => Note is not null;
+    public bool HasNote => _loaded.Note is not null;
 
-    public bool HasWarnings => Warnings.Length > 0;
+    public string Warnings => string.Join(" ", SearchWarnings.Select(Texts.Say));
 
-    public string Remaining => RemainingNote(Result.RemainingValues);
+    public bool HasWarnings => SearchWarnings.Count > 0;
+
+    public string Remaining => Texts.Remaining(Result.RemainingValues);
 
     public bool HasRemaining => Result.RemainingValues > 0;
 
-    public bool HasPatternError => PatternError.Length > 0;
+    public string PatternError => PatternProblem is { } problem ? Texts.Say(problem) : "";
+
+    public bool HasPatternError => PatternProblem is not null;
 
     public IReadOnlyList<RuleViewModel> Rules { get; }
 
@@ -129,11 +159,11 @@ public sealed partial class TextDocumentViewModel : DocumentViewModel
         get
         {
             var accepted = Findings.Count(f => f.IsAccepted);
-            return Findings.Count == 0 ? "Nothing found" : $"{accepted:N0} of {Findings.Count:N0} will be redacted";
+            return Findings.Count == 0 ? Texts.NothingFound : Texts.Accepted(accepted, Findings.Count);
         }
     }
 
-    public override string Details => $"{_lineStarts.Length:N0} lines, {_loaded.EncodingName}";
+    public override string Details => $"{Texts.Lines(_lineStarts.Length)}, {_loaded.EncodingName}";
 
     public override SaveKind SaveKind => SaveKind.Text;
 
@@ -159,19 +189,35 @@ public sealed partial class TextDocumentViewModel : DocumentViewModel
         while (current != _idle);
     }
 
-    public override async Task<string> ExportAsync(string targetPath)
+    public override async Task<Func<Texts, string>> ExportAsync(string targetPath)
     {
         await WhenIdleAsync();
         var result = Result;
         await Task.Run(() => SafeFileWriter.Write(targetPath, result.ToBytes(), SourcePath, replaceExisting: true));
-        var replaced = result.Placeholders.Count == 1 ? "One place was" : $"{result.Placeholders.Count:N0} places were";
-        var remaining = result.RemainingValues == 0 ? "" : $" {RemainingNote(result.RemainingValues)}";
-        return $"Saved {Path.GetFileName(targetPath)}. {replaced} replaced.{remaining} Read the file before you share it: automatic search misses things.";
+        return texts => texts.SavedText(
+            Path.GetFileName(targetPath),
+            result.Placeholders.Count,
+            result.RemainingValues == 0 ? "" : texts.Remaining(result.RemainingValues));
     }
 
-    private static string RemainingNote(int count) => count == 1
-        ? "One redacted value still appears elsewhere in the text."
-        : $"{count:N0} redacted values still appear elsewhere in the text.";
+    public override void OnLanguageChanged()
+    {
+        base.OnLanguageChanged();
+        foreach (var name in (string[])[nameof(Note), nameof(Warnings), nameof(Remaining), nameof(PatternError), nameof(Summary)])
+        {
+            OnPropertyChanged(name);
+        }
+
+        foreach (var rule in Rules)
+        {
+            rule.OnLanguageChanged();
+        }
+
+        foreach (var finding in Findings)
+        {
+            finding.OnLanguageChanged();
+        }
+    }
 
     /// <summary>Redacts a part of the original that the user marked.</summary>
     public void AddManual(IEnumerable<TextRange> ranges)
@@ -207,16 +253,16 @@ public sealed partial class TextDocumentViewModel : DocumentViewModel
             pattern.Validate();
             if (CustomPatterns.Count >= Limits.MaxCustomPatterns)
             {
-                throw new RedactionException($"There can be at most {Limits.MaxCustomPatterns} custom patterns.");
+                throw new RedactionException(new Message(Messages.TooManyPatterns, Limits.MaxCustomPatterns));
             }
         }
         catch (RedactionException e)
         {
-            PatternError = e.Message;
+            PatternProblem = e.Text;
             return;
         }
 
-        PatternError = "";
+        PatternProblem = null;
         NewPattern = "";
         if (!CustomPatterns.Contains(pattern))
         {
@@ -262,11 +308,11 @@ public sealed partial class TextDocumentViewModel : DocumentViewModel
             }
 
             FindRepeats = settings.FindRepeats;
-            PatternError = "";
+            PatternProblem = null;
         }
         catch (RedactionException e)
         {
-            PatternError = e.Message;
+            PatternProblem = e.Text;
         }
         finally
         {
@@ -287,11 +333,11 @@ public sealed partial class TextDocumentViewModel : DocumentViewModel
         try
         {
             SafeFileWriter.Write(path, System.Text.Encoding.UTF8.GetBytes(Settings.ToJson()), SourcePath, replaceExisting: true);
-            PatternError = "";
+            PatternProblem = null;
         }
         catch (RedactionException e)
         {
-            PatternError = e.Message;
+            PatternProblem = e.Text;
         }
     }
 
@@ -392,21 +438,14 @@ public sealed partial class TextDocumentViewModel : DocumentViewModel
             cancellation);
         cancellation.ThrowIfCancellationRequested();
         Findings = findings;
-        Warnings = string.Join(" ", warnings);
+        SearchWarnings = warnings;
     }
 
     private FindingViewModel Describe(TextFinding finding, bool accepted)
     {
         var (start, length) = (finding.Range.Start, finding.Range.Length);
         var shown = Text.Substring(start, Math.Min(length, MaxShownValue)).ReplaceLineEndings(" ");
-        var source = finding.RuleId switch
-        {
-            TextFinding.ManualRule => "Marked by you",
-            TextFinding.RepeatRule => "Repeated value",
-            "custom" => "Custom pattern",
-            var id => DetectionRules.All.First(r => r.Id == id).Name,
-        };
-        return new FindingViewModel(finding, LineOf(start), length > MaxShownValue ? shown + "…" : shown, source, accepted, OnAcceptedChanged);
+        return new FindingViewModel(finding, LineOf(start), length > MaxShownValue ? shown + "…" : shown, accepted, OnAcceptedChanged);
     }
 
     private int LineOf(int position)

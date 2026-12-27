@@ -12,12 +12,12 @@ public sealed record CustomPattern(string Pattern, bool IsRegex, bool MatchCase 
     {
         if (string.IsNullOrWhiteSpace(Pattern))
         {
-            throw new RedactionException("A custom pattern is empty.");
+            throw new RedactionException(Messages.PatternIsEmpty);
         }
 
         if (Pattern.Length > Limits.MaxPatternLength)
         {
-            throw new RedactionException($"A custom pattern is longer than {Limits.MaxPatternLength} characters.");
+            throw new RedactionException(new Message(Messages.PatternIsTooLong, Limits.MaxPatternLength));
         }
 
         try
@@ -26,11 +26,11 @@ public sealed record CustomPattern(string Pattern, bool IsRegex, bool MatchCase 
         }
         catch (NotSupportedException e)
         {
-            throw new RedactionException("Look-around, backreferences and atomic groups are not available in custom patterns, because they can make a search run for hours.", e);
+            throw new RedactionException(Messages.PatternIsNotAvailable, e);
         }
         catch (ArgumentException e)
         {
-            throw new RedactionException("A custom pattern is not a valid regular expression.", e);
+            throw new RedactionException(Messages.PatternIsInvalid, e);
         }
     }
 
@@ -75,7 +75,7 @@ public sealed record DetectionSettings
             var settings = JsonSerializer.Deserialize<DetectionSettings>(json, Json) ?? throw Invalid();
             if (settings.Version != CurrentVersion)
             {
-                throw new RedactionException($"The settings file has version {settings.Version}, but this application reads version {CurrentVersion}.");
+                throw new RedactionException(new Message(Messages.SettingsVersion, settings.Version, CurrentVersion));
             }
 
             if (settings.DisabledRules is null || settings.CustomPatterns is null
@@ -86,7 +86,7 @@ public sealed record DetectionSettings
 
             if (settings.CustomPatterns.Count > Limits.MaxCustomPatterns)
             {
-                throw new RedactionException($"There can be at most {Limits.MaxCustomPatterns} custom patterns.");
+                throw new RedactionException(new Message(Messages.TooManyPatterns, Limits.MaxCustomPatterns));
             }
 
             foreach (var pattern in settings.CustomPatterns)
@@ -98,11 +98,9 @@ public sealed record DetectionSettings
         }
         catch (JsonException e)
         {
-            throw new RedactionException(InvalidMessage, e);
+            throw new RedactionException(Messages.SettingsAreInvalid, e);
         }
     }
 
-    private const string InvalidMessage = "This is not a valid detection settings file.";
-
-    private static RedactionException Invalid() => new(InvalidMessage);
+    private static RedactionException Invalid() => new(Messages.SettingsAreInvalid);
 }

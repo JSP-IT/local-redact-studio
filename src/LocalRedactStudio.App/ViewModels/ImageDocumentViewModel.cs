@@ -1,6 +1,8 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using LocalRedactStudio.App.Localisation;
+using LocalRedactStudio.Core;
 using LocalRedactStudio.Core.Files;
 using LocalRedactStudio.Core.Images;
 
@@ -17,6 +19,7 @@ public sealed partial class ImageDocumentViewModel : DocumentViewModel
     private int _selectedIndex = -1;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(FillIndex))]
     private FillColour _fill = FillColour.Black;
 
     [ObservableProperty]
@@ -31,11 +34,6 @@ public sealed partial class ImageDocumentViewModel : DocumentViewModel
     {
         Image = image;
         _formatIndex = image.Format == FileKind.Jpeg ? 1 : 0;
-        Removed = [.. image.ExtraData.GroupBy(p => p.Description).Select(g => g.Key!)];
-        if (image.HadTransparency)
-        {
-            Removed = [.. Removed, "Transparency (painted on white, as shown here)"];
-        }
     }
 
     /// <summary>Raised when the rectangles or their colour change, so that the picture is drawn again.</summary>
@@ -45,9 +43,16 @@ public sealed partial class ImageDocumentViewModel : DocumentViewModel
 
     public ObservableCollection<PixelRect> Rectangles { get; } = [];
 
-    public IReadOnlyList<string> Removed { get; }
+    public IReadOnlyList<string> Removed
+    {
+        get
+        {
+            var parts = Image.ExtraData.Select(p => Texts.Say(p.Description!)).Distinct();
+            return [.. Image.HadTransparency ? parts.Append(Texts.Transparency) : parts];
+        }
+    }
 
-    public bool HasRemoved => Removed.Count > 0;
+    public bool HasRemoved => Image.HadTransparency || Image.ExtraData.Count > 0;
 
     public bool IsJpegSource => Image.Format == FileKind.Jpeg;
 
@@ -57,11 +62,24 @@ public sealed partial class ImageDocumentViewModel : DocumentViewModel
 
     public bool HasRectangles => Rectangles.Count > 0;
 
-    public static IReadOnlyList<string> Formats { get; } = ["PNG (exact)", "JPEG (smaller)"];
+    public static IReadOnlyList<Choice> Formats { get; } = [new(t => t.FormatPng), new(t => t.FormatJpeg)];
 
-    public static IReadOnlyList<FillColour> Fills { get; } = Enum.GetValues<FillColour>();
+    /// <summary>In the order of <see cref="FillColour"/>.</summary>
+    public static IReadOnlyList<Choice> Fills { get; } = [new(t => t.Black), new(t => t.White), new(t => t.Grey)];
 
-    public override string Details => $"{Image.Width} × {Image.Height} pixels, {(IsJpegSource ? "JPEG" : "PNG")}";
+    public int FillIndex
+    {
+        get => (int)Fill;
+        set
+        {
+            if (value >= 0 && value < Fills.Count)
+            {
+                Fill = (FillColour)value;
+            }
+        }
+    }
+
+    public override string Details => $"{Texts.PixelSize(Image.Width, Image.Height)}, {(IsJpegSource ? "JPEG" : "PNG")}";
 
     public override SaveKind SaveKind => IsJpeg ? SaveKind.Jpeg : SaveKind.Png;
 
@@ -121,18 +139,19 @@ public sealed partial class ImageDocumentViewModel : DocumentViewModel
         Apply(next, SelectedIndex);
     }
 
-    public override async Task<string> ExportAsync(string targetPath)
+    public override async Task<Func<Texts, string>> ExportAsync(string targetPath)
     {
         PixelRect[] rectangles = [.. Rectangles];
         var options = new ImageExportOptions(IsJpeg ? FileKind.Jpeg : FileKind.Png, Fill, JpegQuality);
         await Task.Run(() => SafeFileWriter.Write(targetPath, ImageExporter.Export(Image, rectangles, options).Bytes, SourcePath, replaceExisting: true));
         var name = Path.GetFileName(targetPath);
-        return rectangles.Length switch
-        {
-            0 => $"Saved {name}. Nothing was covered; only metadata was removed.",
-            1 => $"Saved {name}. One area was replaced and metadata was removed. Look at the file before you share it.",
-            var n => $"Saved {name}. {n} areas were replaced and metadata was removed. Look at the file before you share it.",
-        };
+        return texts => texts.SavedImage(name, rectangles.Length);
+    }
+
+    public override void OnLanguageChanged()
+    {
+        base.OnLanguageChanged();
+        OnPropertyChanged(nameof(Removed));
     }
 
     protected override void Dispose(bool disposing) => Image.Dispose();

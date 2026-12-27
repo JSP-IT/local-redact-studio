@@ -6,7 +6,7 @@ namespace LocalRedactStudio.Core.Images;
 
 /// <summary>One chunk (PNG) or segment (JPEG), or the data after the end of the image.</summary>
 /// <param name="Description">What the part is, in words, for parts that are not needed to show the pixels.</param>
-public sealed record ContainerPart(string Name, int Offset, int Length, string? Description)
+public sealed record ContainerPart(string Name, int Offset, int Length, Message? Description)
 {
     /// <summary>True when the part is needed to decode the pixels.</summary>
     public bool IsEssential => Description is null;
@@ -110,17 +110,17 @@ public static class ImageContainer
         throw Damaged("PNG");
     }
 
-    private static string? DescribePng(string name) => name switch
+    private static Message? DescribePng(string name) => name switch
     {
         "IHDR" or "PLTE" or "tRNS" or "IDAT" or "IEND" => null,
-        "tEXt" or "zTXt" or "iTXt" => "Text (can hold titles, authors, software and prompts)",
-        "eXIf" => "EXIF (can hold location, device and time)",
-        "tIME" => "Time of last change",
-        "iCCP" or "sRGB" or "gAMA" or "cHRM" or "cICP" => "Colour profile",
-        "pHYs" => "Print resolution",
-        "sBIT" => "Colour precision",
-        "acTL" or "fcTL" or "fdAT" => "Animation frames",
-        _ => $"Other data ({name})",
+        "tEXt" or "zTXt" or "iTXt" => Messages.TextPart,
+        "eXIf" => Messages.PngExifPart,
+        "tIME" => Messages.TimePart,
+        "iCCP" or "sRGB" or "gAMA" or "cHRM" or "cICP" => Messages.ColourProfilePart,
+        "pHYs" => Messages.ResolutionPart,
+        "sBIT" => Messages.ColourPrecisionPart,
+        "acTL" or "fcTL" or "fdAT" => Messages.AnimationPart,
+        _ => new Message(Messages.OtherPart, name),
     };
 
     private static List<ContainerPart> ReadJpeg(ReadOnlySpan<byte> bytes)
@@ -157,7 +157,7 @@ public static class ImageContainer
                     AddTrailing(parts, position, bytes.Length);
                     return parts;
                 case 0x01 or (>= 0xD0 and <= 0xD7):
-                    parts.Add(new ContainerPart("RST", start, 2, "Stray marker"));
+                    parts.Add(new ContainerPart("RST", start, 2, Messages.StrayMarkerPart));
                     continue;
             }
 
@@ -202,7 +202,7 @@ public static class ImageContainer
         throw Damaged("JPEG");
     }
 
-    private static (string Name, string? Description) DescribeJpeg(byte marker, ReadOnlySpan<byte> body) => marker switch
+    private static (string Name, Message? Description) DescribeJpeg(byte marker, ReadOnlySpan<byte> body) => marker switch
     {
         0xC4 => ("DHT", null),
         0xCC => ("DAC", null),
@@ -212,22 +212,22 @@ public static class ImageContainer
         0xDD => ("DRI", null),
         // Exactly 14 bytes: a longer header carries a thumbnail.
         0xE0 when body.Length == 14 && body.StartsWith("JFIF\0"u8) => ("APP0", null),
-        0xE0 => ("APP0", "Thumbnail or other header data"),
-        0xE1 when body.StartsWith("Exif"u8) => ("APP1", "EXIF (can hold location, device, time and a thumbnail)"),
-        0xE1 when body.StartsWith("http://ns.adobe.com/"u8) => ("APP1", "XMP (can hold authors and editing history)"),
-        0xE2 when body.StartsWith("ICC_PROFILE"u8) => ("APP2", "Colour profile"),
-        0xED => ("APP13", "Photoshop and IPTC data (can hold captions and authors)"),
-        0xEE => ("APP14", "Adobe colour information"),
-        >= 0xE0 and <= 0xEF => ($"APP{marker - 0xE0}", $"Application data (APP{marker - 0xE0})"),
-        0xFE => ("COM", "Comment"),
-        _ => ($"0x{marker:X2}", $"Other data (0x{marker:X2})"),
+        0xE0 => ("APP0", Messages.HeaderPart),
+        0xE1 when body.StartsWith("Exif"u8) => ("APP1", Messages.JpegExifPart),
+        0xE1 when body.StartsWith("http://ns.adobe.com/"u8) => ("APP1", Messages.XmpPart),
+        0xE2 when body.StartsWith("ICC_PROFILE"u8) => ("APP2", Messages.ColourProfilePart),
+        0xED => ("APP13", Messages.PhotoshopPart),
+        0xEE => ("APP14", Messages.AdobePart),
+        >= 0xE0 and <= 0xEF => ($"APP{marker - 0xE0}", new Message(Messages.ApplicationPart, $"APP{marker - 0xE0}")),
+        0xFE => ("COM", Messages.CommentPart),
+        _ => ($"0x{marker:X2}", new Message(Messages.OtherPart, $"0x{marker:X2}")),
     };
 
     private static void AddTrailing(List<ContainerPart> parts, int position, int length)
     {
         if (position < length)
         {
-            parts.Add(new ContainerPart("(end)", position, length - position, "Data after the end of the image (can hold an earlier version of it)"));
+            parts.Add(new ContainerPart("(end)", position, length - position, Messages.TrailingPart));
         }
     }
 
@@ -242,5 +242,5 @@ public static class ImageContainer
         return text.ToString();
     }
 
-    private static RedactionException Damaged(string format) => new($"The {format} file is damaged or incomplete.");
+    private static RedactionException Damaged(string format) => new(new Message(Messages.DamagedFile, format));
 }

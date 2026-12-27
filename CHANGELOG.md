@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- Finnish user interface. The application starts in the language of the system, and the language can be changed at the top
+  right without closing the open file. The choice is not stored.
+
 ### Changed
 
 - The project moved to [JSP-IT](https://github.com/JSP-IT/local-redact-studio), and the copyright holder is JSP-IT Solutions. The
