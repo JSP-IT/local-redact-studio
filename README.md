@@ -3,6 +3,9 @@
 [![CI](https://github.com/JSP-IT/local-redact-studio/actions/workflows/ci.yml/badge.svg)](https://github.com/JSP-IT/local-redact-studio/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/JSP-IT/local-redact-studio)](https://github.com/JSP-IT/local-redact-studio/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![.NET 10](https://img.shields.io/badge/.NET-10-512bd4)
+![Avalonia 12](https://img.shields.io/badge/Avalonia-12-8b44ac)
+![Windows and Linux](https://img.shields.io/badge/desktop-Windows%20%7C%20Linux-lightgrey)
 
 A desktop application for Windows and Linux that prepares screenshots and logs for sharing. You cover
 parts of an image or accept proposed redactions in a text, look at the result, and save it as a new file.
