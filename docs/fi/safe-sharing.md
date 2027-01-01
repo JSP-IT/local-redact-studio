@@ -73,3 +73,18 @@ sähköpostiosoitteita ja muita sellaisia tietoja.
 - Jos käytät [Security Audit Toolkitia](https://github.com/JSP-IT/security-audit-toolkit), voit lisätä peitetyt kopiot ja
   tarkistusraportit siihen todisteiksi, mutta tallenna peitetty `.ini`-, `.conf`- tai `.env`-tiedosto ensin
   `.txt`-tiedostoksi.
+
+## Vie yhteenveto Security Audit Toolkitiin
+
+[Peittämisen yhteenveto](../redaction-summary.md) (sivu on englanniksi) kertoo, miten peitetty kopio tehtiin: montako kohtaa
+peitettiin ja mitkä tarkistukset menivät läpi. Se voi tukea muuta todistusaineistoa arvioinnissa. Tähän tarvitaan Security Audit
+Toolkitin versiota 0.2.1 uudempi versio.
+
+1. Tallenna peitetty kopio Local Redact Studiossa, avaa se ja käy se kokonaan läpi.
+2. Rastita **Olen käynyt läpi koko tallennetun kopion** ja valitse **Tallenna yhteenveto…**. Anna tiedostolle nimi, joka ei
+   paljasta mitään luottamuksellista, sillä nimi näkyy muillekin.
+3. Avaa Security Audit Toolkitissa tuontisivu (**Imports**) ja valitse tallennettu JSON-tiedosto. Sovellukset eivät ota
+   yhteyttä toisiinsa, joten siirrät tiedoston itse.
+
+Yhteenvedossa ei ole tiedoston nimeä, arvoja eikä hakuehtoja. Siitä ei myöskään näe, mitä tiedostoa se koskee, joten kirjaa
+se tarvittaessa arviointiin. Yhteenveto ei todista, että kaikki arkaluonteinen tieto löytyi tai poistettiin.

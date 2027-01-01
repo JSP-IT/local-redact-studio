@@ -42,6 +42,7 @@ public static class Messages
     public const string DamagedFile = "The {0} file is damaged or incomplete.";
     public const string CannotEncode = "The image could not be encoded.";
     public const string FailedCheck = "The finished image did not pass the safety check, so it was not saved.";
+    public const string FailedTextCheck = "The finished text did not pass the check, so it was not saved.";
 
     public const string TextPart = "Text (can hold titles, authors, software and prompts)";
     public const string PngExifPart = "EXIF (can hold location, device and time)";

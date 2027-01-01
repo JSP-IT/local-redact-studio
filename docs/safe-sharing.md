@@ -65,3 +65,17 @@ text. Add the names as patterns, because only email addresses and the like are p
 - Do not paste the original into an online tool to check it.
 - If you use [Security Audit Toolkit](https://github.com/JSP-IT/security-audit-toolkit), you can add the redacted copies and the
   inspection reports to it as evidence, but save a redacted `.ini`, `.conf` or `.env` file as `.txt` first.
+
+## Take the summary to Security Audit Toolkit
+
+A [redaction summary](redaction-summary.md) tells how a redacted copy was made: how many places were covered and which checks
+passed. It can support other evidence in an assessment. This needs a version of Security Audit Toolkit after 0.2.1.
+
+1. Save the redacted copy in Local Redact Studio, open it and go through all of it.
+2. Tick **I have gone through the whole saved copy** and choose **Save summary…**. Give the file a name that tells nothing
+   confidential, because the name is not hidden.
+3. In Security Audit Toolkit, open the **Imports** page and choose the saved JSON file. The applications do not connect to each
+   other, so you move the file yourself.
+
+The summary has no file name, values or search terms. It does not tell which file it describes either, so write that down in the
+assessment if it matters. It does not prove that all sensitive information was found or removed.

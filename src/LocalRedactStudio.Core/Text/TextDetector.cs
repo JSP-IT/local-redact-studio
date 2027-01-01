@@ -5,7 +5,11 @@ namespace LocalRedactStudio.Core.Text;
 
 /// <param name="Findings">Sorted by position, one per place; overlapping findings of several rules are joined.</param>
 /// <param name="Warnings">Searches that did not finish. Their results are missing.</param>
-public sealed record DetectionResult(IReadOnlyList<TextFinding> Findings, IReadOnlyList<Message> Warnings);
+public sealed record DetectionResult(IReadOnlyList<TextFinding> Findings, IReadOnlyList<Message> Warnings)
+{
+    /// <summary>How many of the searches, one for each rule and custom pattern, did not go through the whole text.</summary>
+    public int UnfinishedSearches { get; init; }
+}
 
 /// <summary>Proposes redactions. It cannot find everything, and the user decides what is applied.</summary>
 public static class TextDetector
@@ -17,18 +21,19 @@ public static class TextDetector
     {
         var findings = new List<TextFinding>();
         var warnings = new List<Message>();
+        var unfinished = new HashSet<string>(StringComparer.Ordinal);
         var custom = settings.CustomPatterns.Select(p => p.Compile()).ToList();
         foreach (var view in ScanView.Create(text))
         {
             foreach (var rule in DetectionRules.All.Where(r => !settings.DisabledRules.Contains(r.Id)))
             {
-                Run(new Message(Messages.RuleTimedOut, new Message(rule.Name)), rule.Id, rule.Label, view, rule.Find);
+                Run(new Message(Messages.RuleTimedOut, new Message(rule.Name)), rule.Id, rule.Id, rule.Label, view, rule.Find);
             }
 
             for (var i = 0; i < custom.Count; i++)
             {
                 var regex = custom[i];
-                Run(new Message(Messages.PatternTimedOut, i + 1), "custom", "CUSTOM", view, t => DetectionRules.Matches(regex, t));
+                Run(new Message(Messages.PatternTimedOut, i + 1), $"custom {i}", TextFinding.CustomRule, "CUSTOM", view, t => DetectionRules.Matches(regex, t));
             }
         }
 
@@ -41,9 +46,9 @@ public static class TextDetector
             findings.AddRange(FindRepeats(text, findings, cancellation));
         }
 
-        return new DetectionResult(Join(findings), [.. warnings.DistinctBy(w => w.ToString())]);
+        return new DetectionResult(Join(findings), [.. warnings.DistinctBy(w => w.ToString())]) { UnfinishedSearches = unfinished.Count };
 
-        void Run(Message timedOut, string id, string label, ScanView view, Func<string, IEnumerable<TextRange>> find)
+        void Run(Message timedOut, string search, string id, string label, ScanView view, Func<string, IEnumerable<TextRange>> find)
         {
             try
             {
@@ -53,6 +58,7 @@ public static class TextDetector
                     if (findings.Count >= Limits.MaxFindings)
                     {
                         warnings.Add(new Message(Messages.SearchStopped, Limits.MaxFindings));
+                        unfinished.Add(search);
                         return;
                     }
 
@@ -62,13 +68,14 @@ public static class TextDetector
             catch (RegexMatchTimeoutException)
             {
                 warnings.Add(timedOut);
+                unfinished.Add(search);
             }
         }
     }
 
     /// <summary>
     /// Joins findings that overlap into one that covers them all. It takes the label of the longest, and of
-    /// the first rule when they are equally long.
+    /// the first rule when they are equally long. A manual mark in it is remembered.
     /// </summary>
     public static List<TextFinding> Join(IEnumerable<TextFinding> findings)
     {
@@ -80,7 +87,11 @@ public static class TextDetector
             {
                 var last = joined[^1];
                 var range = new TextRange(last.Range.Start, Math.Max(last.Range.End, finding.Range.End) - last.Range.Start);
-                joined[^1] = finding.Range.Length > longest ? finding with { Range = range } : last with { Range = range };
+                joined[^1] = (finding.Range.Length > longest ? finding : last) with
+                {
+                    Range = range,
+                    HasManualMark = last.HasManualMark || finding.HasManualMark,
+                };
                 longest = Math.Max(longest, finding.Range.Length);
                 continue;
             }

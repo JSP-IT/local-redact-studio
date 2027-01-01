@@ -5,6 +5,8 @@
 - **Redacted content is not in the export.** Covered pixels are replaced with a colour that does not depend on them, and
   redacted text is replaced with fixed placeholders. See [how it works](docs/how-it-works.md).
 - **Exports carry no metadata** and are checked before they are saved.
+- **A redaction summary holds no content.** It has counts and the results of checks, and never file names, values, search terms
+  or positions. See [redaction summary](docs/redaction-summary.md).
 - **The original is only opened for reading** and is refused as a target.
 - **No network access, telemetry, history or automatic saving.** Tests check that the application's own libraries do not
   reference .NET's network libraries.
