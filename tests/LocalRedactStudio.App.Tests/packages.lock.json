@@ -278,7 +278,7 @@
           "Avalonia.Fonts.Inter": "[12.2.2, )",
           "Avalonia.Themes.Fluent": "[12.2.2, )",
           "CommunityToolkit.Mvvm": "[8.4.2, )",
-          "LocalRedactStudio.Core": "[0.2.0, )"
+          "LocalRedactStudio.Core": "[0.3.0, )"
         }
       },
       "localredactstudio.core": {

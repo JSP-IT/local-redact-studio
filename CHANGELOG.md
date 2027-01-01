@@ -5,11 +5,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.3.0] - 2027-01-01
+
 ### Added
 
 - Redaction summary: after you have saved a redacted copy and confirmed that you went through all of it, you can save a JSON file
-  with counts and the results of checks. It has no file name, values or search terms. Security Audit Toolkit can import it in a
-  version after 0.2.1.
+  with counts and the results of checks. It has no file name, values or search terms. Security Audit
+  Toolkit 0.3.0 and newer can import it.
 - Detection rule for telephone numbers: Finnish numbers in national and international form, and other numbers with `+` and a
   country code.
 - Detection rule for Finnish personal identity codes with a valid date and check character, and all century signs.
