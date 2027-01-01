@@ -77,6 +77,14 @@ jobs:
         with:
           dotnet-version: 10.0.x
       - run: dotnet restore --locked-mode
+      - name: Fail on vulnerable packages (including transitive)
+        run: |
+          set -o pipefail
+          dotnet list package --vulnerable --include-transitive | tee vulnerable.txt
+          if grep -q "has the following vulnerable packages" vulnerable.txt; then
+            echo "::error::Vulnerable packages found."
+            exit 1
+          fi
       - name: Formatting
         run: dotnet format --verify-no-changes --no-restore
       - name: Committed examples are current
