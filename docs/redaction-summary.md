@@ -20,7 +20,7 @@ Of a text:
 {
   "format": "redaction-summary",
   "version": 1,
-  "tool": { "name": "Local Redact Studio", "version": "0.2.0" },
+  "tool": { "name": "Local Redact Studio", "version": "0.3.0" },
   "processedOn": "2027-01-01",
   "file": { "type": "text" },
   "review": { "confirmed": true },
