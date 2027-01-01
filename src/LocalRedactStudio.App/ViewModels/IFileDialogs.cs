@@ -6,6 +6,7 @@ public enum SaveKind
     Jpeg,
     Text,
     Settings,
+    Summary,
 }
 
 /// <summary>The file dialogs. Each returns a local path, or null when the user cancels.</summary>

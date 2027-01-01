@@ -26,6 +26,12 @@ public sealed partial class Texts
     public required string StatusOpened { get; init; }
     public required string NotEnoughMemory { get; init; }
 
+    // The summary of a saved copy.
+    public required string Reviewed { get; init; }
+    public required string SummaryHelp { get; init; }
+    public required string SaveSummary { get; init; }
+    public required Func<string, string> SavedSummary { get; init; }
+
     // Images.
     public required string AreasToCover { get; init; }
     public required string AreasHelp { get; init; }
@@ -108,11 +114,13 @@ public sealed partial class Texts
     public required string SaveCopyTitle { get; init; }
     public required string LoadSettingsTitle { get; init; }
     public required string SaveSettingsTitle { get; init; }
+    public required string SaveSummaryTitle { get; init; }
     public required string ImagesAndTextFiles { get; init; }
     public required string PngImage { get; init; }
     public required string JpegImage { get; init; }
     public required string TextFile { get; init; }
     public required string DetectionSettings { get; init; }
+    public required string RedactionSummary { get; init; }
     public required string AllFiles { get; init; }
 
     /// <summary>Translates what the core library says.</summary>

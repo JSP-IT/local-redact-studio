@@ -100,6 +100,14 @@ public static partial class DetectionRules
         {
             Find = FindNamedSecrets,
         },
+        new("personal-identity-code", "Finnish personal identity codes", "With a valid date and check character, and all century signs.", "IDENTITY-CODE", false)
+        {
+            Find = FindIdentityCodes,
+        },
+        new("phone", "Telephone numbers", "Finnish numbers in national and international form, and others that start with + and a country code.", "PHONE", false)
+        {
+            Find = FindPhones,
+        },
         new("email", "Email addresses", "Including international and URL-encoded ones.", "EMAIL", false)
         {
             Find = text => Matches(Email, text),

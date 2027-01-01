@@ -13,5 +13,12 @@ public readonly record struct TextRange(int Start, int Length)
 public sealed record TextFinding(TextRange Range, string RuleId, string Label)
 {
     public const string ManualRule = "manual";
+    public const string CustomRule = "custom";
     public const string RepeatRule = "repeat";
+
+    /// <summary>
+    /// True when a mark made by the person is part of this finding, also after it was joined with a longer proposal whose
+    /// rule and label it then has.
+    /// </summary>
+    public bool HasManualMark { get; init; } = RuleId == ManualRule;
 }

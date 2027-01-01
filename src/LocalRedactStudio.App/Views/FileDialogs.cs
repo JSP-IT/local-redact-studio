@@ -12,6 +12,7 @@ internal sealed class FileDialogs(TopLevel owner) : IFileDialogs
     private static FilePickerFileType Jpeg => new(Texts.JpegImage) { Patterns = ["*.jpg", "*.jpeg"] };
     private static FilePickerFileType Text => new(Texts.TextFile) { Patterns = ["*.log", "*.txt", "*.json", "*.xml", "*.yaml", "*.yml", "*.csv", "*.ini", "*.conf", "*.env"] };
     private static FilePickerFileType Settings => new(Texts.DetectionSettings) { Patterns = ["*.json"] };
+    private static FilePickerFileType Summary => new(Texts.RedactionSummary) { Patterns = ["*.json"] };
 
     private static FilePickerFileType AllFiles => new(Texts.AllFiles) { Patterns = FilePickerFileTypes.All.Patterns, MimeTypes = FilePickerFileTypes.All.MimeTypes };
 
@@ -31,11 +32,17 @@ internal sealed class FileDialogs(TopLevel owner) : IFileDialogs
             SaveKind.Png => Png,
             SaveKind.Jpeg => Jpeg,
             SaveKind.Settings => Settings,
+            SaveKind.Summary => Summary,
             _ => Text,
         };
         var file = await owner.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = kind == SaveKind.Settings ? Texts.SaveSettingsTitle : Texts.SaveCopyTitle,
+            Title = kind switch
+            {
+                SaveKind.Settings => Texts.SaveSettingsTitle,
+                SaveKind.Summary => Texts.SaveSummaryTitle,
+                _ => Texts.SaveCopyTitle,
+            },
             SuggestedFileName = suggestedName,
             DefaultExtension = Path.GetExtension(suggestedName).TrimStart('.'),
             ShowOverwritePrompt = true,

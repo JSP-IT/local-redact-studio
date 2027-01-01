@@ -39,7 +39,10 @@ blocks cannot be known. Leave a margin around what you cover.
    characters are simplified, so that they cannot split a value. Results are mapped back to the original text.
 3. The export is built from the text outside the accepted ranges and from fixed placeholders such as `[REDACTED:EMAIL]`. They
    do not show the length of what they replace.
-4. If a redacted value still appears elsewhere, because you rejected that proposal, a note says so.
+4. The finished bytes are read back and compared with the original. The export is refused unless every accepted place has a
+   placeholder instead of its value, everything else is unchanged and the whole is what the preview shows. This check cannot
+   tell whether something was missed.
+5. If a redacted value still appears elsewhere, because you rejected that proposal, a note says so.
 
 **Number equal values** adds numbers, as in `[REDACTED:IP-2]`. This keeps a log readable but reveals which redacted values are
 equal. It is off unless you switch it on.

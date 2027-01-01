@@ -51,7 +51,7 @@ public sealed partial class FindingViewModel(TextFinding finding, int line, stri
             {
                 TextFinding.ManualRule => texts.MarkedByYou,
                 TextFinding.RepeatRule => texts.RepeatedValue,
-                "custom" => texts.CustomPattern,
+                TextFinding.CustomRule => texts.CustomPattern,
                 var id => texts.Say(DetectionRules.All.First(r => r.Id == id).Name),
             };
         }
@@ -80,6 +80,7 @@ public sealed partial class TextDocumentViewModel : DocumentViewModel
     private CancellationTokenSource _running = new();
     private Task _idle = Task.CompletedTask;
     private bool _searchDue;
+    private int _unfinishedSearches;
     private bool _suspended;
 
     [ObservableProperty]
@@ -192,8 +193,16 @@ public sealed partial class TextDocumentViewModel : DocumentViewModel
     public override async Task<Func<Texts, string>> ExportAsync(string targetPath)
     {
         await WhenIdleAsync();
-        var result = Result;
-        await Task.Run(() => SafeFileWriter.Write(targetPath, result.ToBytes(), SourcePath, replaceExisting: true));
+        var (changes, result, unfinished) = (Changes, Result, _unfinishedSearches);
+        TextFinding[] accepted = [.. Findings.Where(f => f.IsAccepted).Select(f => f.Finding)];
+        TextFinding[] rejected = [.. Findings.Where(f => !f.IsAccepted).Select(f => f.Finding)];
+        var copy = await Task.Run(() =>
+        {
+            var exported = TextRedactor.Export(Text, accepted, result);
+            SafeFileWriter.Write(targetPath, exported.Bytes, SourcePath, replaceExisting: true);
+            return exported;
+        });
+        OnCopySaved(changes, RedactionSummary.ForText(copy, rejected, unfinished, DateOnly.FromDateTime(DateTime.Now)));
         return texts => texts.SavedText(
             Path.GetFileName(targetPath),
             result.Placeholders.Count,
@@ -394,6 +403,7 @@ public sealed partial class TextDocumentViewModel : DocumentViewModel
             return;
         }
 
+        OnRedactionsChanged();
         _searchDue |= search;
         _running.Cancel();
         _running = new CancellationTokenSource();
@@ -428,17 +438,18 @@ public sealed partial class TextDocumentViewModel : DocumentViewModel
         var settings = Settings;
         TextFinding[] manual = [.. _manual];
         var rejected = _rejected.ToHashSet();
-        var (findings, warnings) = await Task.Run(
+        var (findings, warnings, unfinished) = await Task.Run(
             () =>
             {
                 var detected = TextDetector.Detect(Text, settings, cancellation);
                 var all = manual.Length == 0 ? detected.Findings : TextDetector.Join([.. manual, .. detected.Findings]);
-                return (all.Select(f => Describe(f, !rejected.Contains(f.Range))).ToList(), detected.Warnings);
+                return (all.Select(f => Describe(f, !rejected.Contains(f.Range))).ToList(), detected.Warnings, detected.UnfinishedSearches);
             },
             cancellation);
         cancellation.ThrowIfCancellationRequested();
         Findings = findings;
         SearchWarnings = warnings;
+        _unfinishedSearches = unfinished;
     }
 
     private FindingViewModel Describe(TextFinding finding, bool accepted)

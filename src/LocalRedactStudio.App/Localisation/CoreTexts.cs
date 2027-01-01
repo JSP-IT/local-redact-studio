@@ -46,6 +46,7 @@ internal static class CoreTexts
         [Messages.DamagedFile] = "{0}-tiedosto on vioittunut tai epätäydellinen.",
         [Messages.CannotEncode] = "Kuvan muodostaminen ei onnistunut.",
         [Messages.FailedCheck] = "Valmis kuva ei läpäissyt turvatarkistusta, joten sitä ei tallennettu.",
+        [Messages.FailedTextCheck] = "Valmis teksti ei läpäissyt tarkistusta, joten sitä ei tallennettu.",
 
         [Messages.TextPart] = "Tekstit (voi sisältää otsikoita, tekijöitä, ohjelmien nimiä ja tekoälykehotteita)",
         [Messages.PngExifPart] = "EXIF-tiedot (voi sisältää paikan, laitteen ja ajan)",
@@ -79,6 +80,11 @@ internal static class CoreTexts
         ["Named secrets"] = "Salasanat ja muut salaiset asetukset",
         ["Values of settings called password, secret, token, api_key and similar, in key=value, JSON, YAML, XML and command lines."] =
             "Arvot, joiden nimi on password, secret, token, api_key tai vastaava. Haku tuntee muodot nimi=arvo, JSON, YAML, XML ja komentorivin.",
+        ["Finnish personal identity codes"] = "Henkilötunnukset",
+        ["With a valid date and check character, and all century signs."] = "Suomalaiset henkilötunnukset, joissa päivämäärä ja tarkistusmerkki ovat oikein. Haku tuntee kaikki vuosisatamerkit.",
+        ["Telephone numbers"] = "Puhelinnumerot",
+        ["Finnish numbers in national and international form, and others that start with + and a country code."] =
+            "Suomalaiset puhelinnumerot kotimaisessa ja kansainvälisessä muodossa sekä muut numerot, joiden alussa on + ja maatunnus.",
         ["Email addresses"] = "Sähköpostiosoitteet",
         ["Including international and URL-encoded ones."] = "Myös kansainväliset ja URL-koodatut osoitteet.",
         ["IPv4 addresses"] = "IPv4-osoitteet",

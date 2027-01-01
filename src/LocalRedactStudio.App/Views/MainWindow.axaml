@@ -41,6 +41,17 @@
       </DockPanel>
     </Border>
 
+    <Border x:Name="SummaryPanel" DockPanel.Dock="Bottom" Classes="bar" BorderThickness="0,1,0,0" IsVisible="{Binding Document.HasSavedCopy, FallbackValue=False}">
+      <DockPanel>
+        <Button x:Name="SaveSummaryButton" DockPanel.Dock="Right" Content="{Binding Texts.SaveSummary, Source={x:Static l:Localiser.Current}}" Command="{Binding SaveSummaryCommand}"
+                VerticalAlignment="Center" Margin="16,0,0,0" />
+        <StackPanel>
+          <CheckBox x:Name="ReviewedBox" Content="{Binding Texts.Reviewed, Source={x:Static l:Localiser.Current}}" IsChecked="{Binding Document.IsReviewed, FallbackValue=False}" />
+          <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding Texts.SummaryHelp, Source={x:Static l:Localiser.Current}}" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
     <Panel>
       <ScrollViewer x:Name="Welcome" IsVisible="{Binding !HasDocument}">
         <StackPanel MaxWidth="720" Margin="32,40" Spacing="12">

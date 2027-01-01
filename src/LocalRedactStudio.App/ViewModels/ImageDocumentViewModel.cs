@@ -143,7 +143,14 @@ public sealed partial class ImageDocumentViewModel : DocumentViewModel
     {
         PixelRect[] rectangles = [.. Rectangles];
         var options = new ImageExportOptions(IsJpeg ? FileKind.Jpeg : FileKind.Png, Fill, JpegQuality);
-        await Task.Run(() => SafeFileWriter.Write(targetPath, ImageExporter.Export(Image, rectangles, options).Bytes, SourcePath, replaceExisting: true));
+        var changes = Changes;
+        var copy = await Task.Run(() =>
+        {
+            var exported = ImageExporter.Export(Image, rectangles, options);
+            SafeFileWriter.Write(targetPath, exported.Bytes, SourcePath, replaceExisting: true);
+            return exported;
+        });
+        OnCopySaved(changes, RedactionSummary.ForImage(copy, options.Format, DateOnly.FromDateTime(DateTime.Now)));
         var name = Path.GetFileName(targetPath);
         return texts => texts.SavedImage(name, rectangles.Length);
     }
@@ -202,6 +209,7 @@ public sealed partial class ImageDocumentViewModel : DocumentViewModel
             Rectangles.Add(rect);
         }
 
+        OnRedactionsChanged();
         SelectedIndex = selected;
         NotifySelected();
         OnPropertyChanged(nameof(HasRectangles));
@@ -219,7 +227,15 @@ public sealed partial class ImageDocumentViewModel : DocumentViewModel
         OnPropertyChanged(nameof(Height));
     }
 
-    partial void OnFillChanged(FillColour value) => Changed?.Invoke(this, EventArgs.Empty);
+    partial void OnFillChanged(FillColour value)
+    {
+        OnRedactionsChanged();
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    partial void OnFormatIndexChanged(int value) => OnRedactionsChanged();
+
+    partial void OnJpegQualityChanged(int value) => OnRedactionsChanged();
 
     partial void OnSelectedIndexChanged(int value) => Changed?.Invoke(this, EventArgs.Empty);
 

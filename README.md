@@ -18,8 +18,8 @@ Everything happens on your computer.
   rectangles give byte-identical exports.
 - **Metadata is left out.** An export contains only what is needed to show the pixels: no EXIF, location,
   comments, colour profile, thumbnail or data after the end of the image.
-- **Logs are searched for you, and you decide.** Email addresses, IP addresses, tokens, passwords, private
-  keys and your own patterns are proposed. You can reject proposals and mark more text by hand.
+- **Logs are searched for you, and you decide.** Email addresses, telephone numbers, IP addresses, Finnish
+  personal identity codes, tokens, passwords, private keys and your own patterns are proposed. You can reject proposals and mark more text by hand.
 - **The original is only read.** An export is always another file; choosing the original as the target is
   refused, also through a link.
 - **No network access and no telemetry.** Nothing is remembered between sessions either.
@@ -69,6 +69,9 @@ The binaries are not signed, so Windows SmartScreen may warn about them.
    missed, or add a pattern under **What to look for**.
 3. Switch on **Preview result**.
 4. Choose **Save redacted copy…** and look at the saved file.
+5. If you need a record, tick that you have gone through the whole saved copy and choose **Save summary…**. The
+   [redaction summary](docs/redaction-summary.md) is a small JSON file with counts and the results of checks. It has no file
+   name, values or search terms, and it does not prove that everything was found.
 
 Everything also works from the keyboard: `Ctrl+O` opens, `Ctrl+S` saves, `Ctrl+Z` and `Ctrl+Y` undo and redo
 image areas, the arrow keys move the selected area and `Shift` with the arrow keys resizes it. The exact position

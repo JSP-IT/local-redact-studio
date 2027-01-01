@@ -5,6 +5,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+
+- Redaction summary: after you have saved a redacted copy and confirmed that you went through all of it, you can save a JSON file
+  with counts and the results of checks. It has no file name, values or search terms. Security Audit Toolkit can import it in a
+  version after 0.2.1.
+- Detection rule for telephone numbers: Finnish numbers in national and international form, and other numbers with `+` and a
+  country code.
+- Detection rule for Finnish personal identity codes with a valid date and check character, and all century signs.
+- A redacted text is read back and compared with the original before it is saved, as images already were.
+
 ## [0.2.0] - 2026-12-27
 
 ### Added
